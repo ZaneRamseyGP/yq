@@ -157,6 +157,13 @@ emptyMap =
 
 var propertyScenarios = []formatScenario{
 	{
+		skipDoc:      true,
+		description:  "Decode literal keys with comments",
+		input:        "abc=one\n# second\na*=two\n",
+		expected:     "abc: one\n# second\na*: two\n",
+		scenarioType: "decode",
+	},
+	{
 		description:    "Encode properties",
 		subdescription: "Note that empty arrays and maps are not encoded by default.",
 		input:          samplePropertiesYaml,

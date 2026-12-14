@@ -99,7 +99,7 @@ func (dec *tomlDecoder) processKeyValueIntoMap(rootMap *CandidateNode, tomlNode 
 	context := Context{}
 	context = context.SingleChildContext(rootMap)
 
-	return dec.d.DeeplyAssign(context, path, valueNode)
+	return deeplyAssign(dec.d, context, path, valueNode, traversePreferences{ExactKeyMatch: true})
 }
 
 func (dec *tomlDecoder) decodeKeyValuesIntoMap(rootMap *CandidateNode, tomlNode *toml.Node) (bool, error) {
@@ -399,7 +399,7 @@ func (dec *tomlDecoder) processTable(currentNode *toml.Node) (bool, error) {
 		dec.attachOrphanedCommentsToNode(tableNodeValue)
 	}
 
-	err = dec.d.DeeplyAssign(c, fullPath, tableNodeValue)
+	err = deeplyAssign(dec.d, c, fullPath, tableNodeValue, traversePreferences{ExactKeyMatch: true})
 	if err != nil {
 		return false, err
 	}
@@ -420,7 +420,7 @@ func (dec *tomlDecoder) arrayAppend(context Context, path []interface{}, rhsNode
 
 	assignmentOpNode := &ExpressionNode{
 		Operation: assignmentOp,
-		LHS:       createTraversalTree(path, traversePreferences{}, false),
+		LHS:       createTraversalTree(path, traversePreferences{ExactKeyMatch: true}, false),
 		RHS:       &ExpressionNode{Operation: rhsOp},
 	}
 
@@ -532,7 +532,7 @@ func getPathToUse(fullPath []interface{}, dec *tomlDecoder, c Context) ([]interf
 		resultPath = append(resultPath, fullPath[i])
 
 		// Check if the current path segment points to an array
-		readOp := createTraversalTree(resultPath, traversePreferences{DontAutoCreate: true}, false)
+		readOp := createTraversalTree(resultPath, traversePreferences{DontAutoCreate: true, ExactKeyMatch: true}, false)
 		resultContext, err := dec.d.GetMatchingNodes(c, readOp)
 		if err != nil {
 			return nil, err

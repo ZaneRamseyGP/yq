@@ -433,3 +433,17 @@ func TestDeeplyAssign_ComplexMappingMerge(t *testing.T) {
 	test.AssertResult(t, true, foundExisting)
 	test.AssertResult(t, true, foundNew)
 }
+
+func TestDeeplyAssignKeepsWildcardMatching(t *testing.T) {
+	root := &CandidateNode{Kind: MappingNode, Tag: "!!map"}
+	context := Context{}
+	context = context.SingleChildContext(root)
+	navigator := NewDataTreeNavigator()
+	for _, key := range []string{"abc", "a*"} {
+		err := navigator.DeeplyAssign(context, []interface{}{key}, createStringScalarNode(key))
+		test.AssertResult(t, nil, err)
+	}
+	test.AssertResult(t, 2, len(root.Content))
+	test.AssertResult(t, "abc", root.Content[0].Value)
+	test.AssertResult(t, "a*", root.Content[1].Value)
+}

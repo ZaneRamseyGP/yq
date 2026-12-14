@@ -22,7 +22,11 @@ func NewDataTreeNavigator() DataTreeNavigator {
 }
 
 func (d *dataTreeNavigator) DeeplyAssign(context Context, path []interface{}, rhsCandidateNode *CandidateNode) error {
+	return deeplyAssign(d, context, path, rhsCandidateNode, traversePreferences{})
+}
 
+// Decoders supply literal document keys, whereas expression paths may contain wildcards.
+func deeplyAssign(d DataTreeNavigator, context Context, path []interface{}, rhsCandidateNode *CandidateNode, prefs traversePreferences) error {
 	assignmentOp := &Operation{OperationType: assignOpType, Preferences: assignPreferences{}}
 
 	if rhsCandidateNode.Kind == MappingNode {
@@ -31,7 +35,7 @@ func (d *dataTreeNavigator) DeeplyAssign(context Context, path []interface{}, rh
 		// otherwise we'll clobber any existing fields
 		assignmentOp = &Operation{OperationType: multiplyAssignOpType, Preferences: multiplyPreferences{
 			AppendArrays:  true,
-			TraversePrefs: traversePreferences{DontFollowAlias: true},
+			TraversePrefs: traversePreferences{DontFollowAlias: true, ExactKeyMatch: prefs.ExactKeyMatch},
 			AssignPrefs:   assignPreferences{},
 		}}
 	}
@@ -40,7 +44,7 @@ func (d *dataTreeNavigator) DeeplyAssign(context Context, path []interface{}, rh
 
 	assignmentOpNode := &ExpressionNode{
 		Operation: assignmentOp,
-		LHS:       createTraversalTree(path, traversePreferences{}, false),
+		LHS:       createTraversalTree(path, prefs, false),
 		RHS:       &ExpressionNode{Operation: rhsOp},
 	}
 

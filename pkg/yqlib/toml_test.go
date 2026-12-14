@@ -382,6 +382,41 @@ var expectedCommentBeforeInlineTable = `t:
 var tomlScenarios = []formatScenario{
 	{
 		skipDoc:      true,
+		description:  "Decode literal keys",
+		input:        "abc = 1\n\"a??\" = 2\n",
+		expected:     "abc: 1\na??: 2\n",
+		scenarioType: "decode",
+	},
+	{
+		skipDoc:      true,
+		description:  "Decode literal table paths",
+		input:        "[abc]\nx = 1\n[\"a*\"]\ny = 2\n",
+		expected:     "abc:\n  x: 1\na*:\n  y: 2\n",
+		scenarioType: "decode",
+	},
+	{
+		skipDoc:      true,
+		description:  "Decode literal keys in a merged table",
+		input:        "[table.abc]\nx = 1\n[table]\n\"a*\" = 2\n",
+		expected:     "table:\n  abc:\n    x: 1\n  a*: 2\n",
+		scenarioType: "decode",
+	},
+	{
+		skipDoc:      true,
+		description:  "Decode literal array table paths",
+		input:        "[[abc]]\nx = 1\n[[\"a*\"]]\ny = 2\n",
+		expected:     "abc:\n  - x: 1\na*:\n  - y: 2\n",
+		scenarioType: "decode",
+	},
+	{
+		skipDoc:      true,
+		description:  "Decode literal parent of a table",
+		input:        "[[abc]]\nx = 1\n[\"a*\".child]\ny = 2\n",
+		expected:     "abc:\n  - x: 1\na*:\n  child:\n    y: 2\n",
+		scenarioType: "decode",
+	},
+	{
+		skipDoc:      true,
 		description:  "blank",
 		input:        "",
 		expected:     "",

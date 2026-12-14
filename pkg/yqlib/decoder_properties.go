@@ -102,7 +102,7 @@ func (dec *propertiesDecoder) applyPropertyComments(context Context, path []inte
 
 	assignmentOpNode := &ExpressionNode{
 		Operation: assignmentOp,
-		LHS:       createTraversalTree(path, traversePreferences{}, true),
+		LHS:       createTraversalTree(path, traversePreferences{ExactKeyMatch: true}, true),
 		RHS:       &ExpressionNode{Operation: rhsOp},
 	}
 
@@ -125,7 +125,7 @@ func (dec *propertiesDecoder) applyProperty(context Context, properties *propert
 	rhsNode := createStringScalarNode(value)
 	rhsNode.Tag = rhsNode.guessTagFromCustomType()
 
-	return dec.d.DeeplyAssign(context, path, rhsNode)
+	return deeplyAssign(dec.d, context, path, rhsNode, traversePreferences{ExactKeyMatch: true})
 }
 
 func (dec *propertiesDecoder) Decode() (*CandidateNode, error) {
